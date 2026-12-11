@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">PSST</string>
+    <string name="shortcut_new_note">Nouvelle note</string>
+    <string name="shortcut_new_reminder">Nouveau rappel</string>
+</resources>

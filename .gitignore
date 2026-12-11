@@ -1,0 +1,27 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+
+# --- Ajouts PSST ---
+# Dossiers générés automatiquement par Android Studio
+.kotlin/
+/app/release/
+# Anciennes copies du projet (avant Git)
+copie-*/
+# Clés de signature : ne jamais les mettre dans Git
+*.jks
+*.keystore
+keystore.properties
