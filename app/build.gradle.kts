@@ -13,17 +13,22 @@ android {
         applicationId = "com.psst.app"
         minSdk = 26
         targetSdk = 37
+        // versionCode : nombre entier, à AUGMENTER à chaque APK partagé (1, 2, 3...).
+        // Sinon Android refuse d'installer la mise à jour par-dessus.
         versionCode = 1
-        versionName = "1.0"
+        // versionName : ce que voient les testeurs (écran « À propos »).
+        versionName = "0.9.0-beta1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
+            // R8 : réduit et optimise l'appli. On l'applique à TOUT le code
+            // (pas de packageScope, connu pour faire planter certaines
+            // applis au démarrage). Règles de protection : src/main/keepRules/
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }

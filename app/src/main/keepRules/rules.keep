@@ -1,12 +1,15 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
-#
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
+# Règles R8 (protection du code pendant l'optimisation) pour PSST.
+# Android Studio combine tous les fichiers de src/main/keepRules pour R8.
+# Les receivers, widgets et l'activité sont déjà protégés automatiquement
+# car ils sont déclarés dans AndroidManifest.xml.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Rapports de plantage lisibles : on garde les numéros de ligne.
+# (Pour décoder un plantage d'un bêta-testeur, garder le fichier
+#  app/build/outputs/mapping/release/mapping.txt de chaque version.)
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+
+# Les notes et rappels enregistrent des noms d'énumérations (espace,
+# répétition) dans les fichiers. On garde ces noms intacts par sécurité,
+# pour que les données restent lisibles d'une version à l'autre.
+-keepclassmembers enum com.psst.app.** { *; }
