@@ -1,0 +1,32 @@
+<p><b>PSST</b> est un petit carnet privé pour tes notes et tes rappels. Tout reste sur ton téléphone : pas de compte, pas de publicité, pas de pistage, et l'application n'a même pas la permission d'accéder à Internet.</p>
+
+<p><b>Notes</b></p>
+<ul>
+<li>Notes rangées par espaces</li>
+<li>Pièces jointes</li>
+<li>Recherche dans tout ton carnet</li>
+</ul>
+
+<p><b>Rappels</b></p>
+<ul>
+<li>Rappels ponctuels ou répétés certains jours de la semaine</li>
+<li>Rappels persistants : la notification reste jusqu'à ce que tu choisisses « Terminé » ou un report</li>
+<li>Un rappel peut être associé à une note</li>
+<li>Contenu masqué sur l'écran verrouillé si tu le souhaites</li>
+</ul>
+
+<p><b>Confidentialité et sécurité</b></p>
+<ul>
+<li>Notes, rappels et pièces jointes chiffrés sur le téléphone (AES-GCM, clé protégée par le Keystore Android)</li>
+<li>Verrouillage de l'application par code ou par empreinte</li>
+<li>Sauvegarde dans un seul fichier, protégée par mot de passe</li>
+<li>Fonctionne entièrement hors ligne</li>
+</ul>
+
+<p><b>Pratique</b></p>
+<ul>
+<li>Widgets et raccourcis « Nouvelle note » et « Nouveau rappel »</li>
+<li>Thème clair, sombre ou automatique</li>
+</ul>
+
+<p>PSST est un logiciel libre, sous licence GPL-3.0.</p>

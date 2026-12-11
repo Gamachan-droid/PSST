@@ -1,0 +1,34 @@
+<p><b>PSST</b> is a small private notebook for your notes and reminders. Everything stays on your phone: no account, no ads, no tracking, and the app doesn't even have permission to access the Internet.</p>
+
+<p><b>Notes</b></p>
+<ul>
+<li>Notes organized into spaces</li>
+<li>Attachments</li>
+<li>Search across your whole notebook</li>
+</ul>
+
+<p><b>Reminders</b></p>
+<ul>
+<li>One-time reminders, or reminders repeated on chosen days of the week</li>
+<li>Persistent reminders: the notification stays until you choose "Done" or snooze it</li>
+<li>Link a reminder to a note</li>
+<li>Optionally hide the content on the lock screen</li>
+</ul>
+
+<p><b>Privacy and security</b></p>
+<ul>
+<li>Notes, reminders and attachments are encrypted on the device (AES-GCM, key protected by the Android Keystore)</li>
+<li>App lock with a PIN or fingerprint</li>
+<li>Single-file backup, protected by a password</li>
+<li>Works fully offline</li>
+</ul>
+
+<p><b>Handy</b></p>
+<ul>
+<li>Widgets and "New note" / "New reminder" shortcuts</li>
+<li>Light, dark or automatic theme</li>
+</ul>
+
+<p>Note: the app's interface is currently in French only.</p>
+
+<p>PSST is free software, licensed under GPL-3.0.</p>
