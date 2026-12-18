@@ -28,7 +28,8 @@ Permissions demandées : notifications, alarmes exactes (pour les rappels à l'h
 
 Android 8.0 ou plus récent.
 
-<!-- Liens à ajouter quand PSST sera publiée (F-Droid, Obtainium, page des versions). -->
+- **Obtainium** : ajoute l'adresse `https://github.com/Gamachan-droid/PSST` dans [Obtainium](https://github.com/ImranR98/Obtainium). Tu recevras les mises à jour automatiquement.
+- **APK** : télécharge la dernière version sur la [page des versions](https://github.com/Gamachan-droid/PSST/releases/latest).
 
 ## Compiler soi-même
 
@@ -54,6 +55,10 @@ PSST est gratuite et le restera. Si elle t'est utile, tu peux soutenir son déve
 gamachan@cake.cash
 ```
 
+## Comment PSST est développée
+
+PSST est un projet personnel. Une grande partie du code a été écrite avec l'aide d'un assistant d'IA (Claude). Chaque version est testée sur de vrais téléphones avant d'être publiée.
+
 ## Licence
 
 PSST est un logiciel libre, publié sous licence [GNU GPL v3](LICENSE).
@@ -70,4 +75,6 @@ Features: notes organized into spaces with attachments and search, one-time or r
 
 Donations (Monero or Bitcoin Lightning) are welcome: see the addresses in the French section above.
 
-Requires Android 8.0 or newer. Licensed under the [GNU GPL v3](LICENSE).
+PSST is a personal project; much of its code was written with the help of an AI assistant (Claude), and every version is tested on real phones before release.
+
+Requires Android 8.0 or newer. Install it with [Obtainium](https://github.com/ImranR98/Obtainium) (add `https://github.com/Gamachan-droid/PSST`) or download the APK from the [releases page](https://github.com/Gamachan-droid/PSST/releases/latest). Licensed under the [GNU GPL v3](LICENSE).
