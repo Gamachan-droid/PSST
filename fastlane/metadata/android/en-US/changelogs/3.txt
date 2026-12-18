@@ -1,0 +1,2 @@
+Technical update to prepare for F-Droid.
+No change in how the app works.
