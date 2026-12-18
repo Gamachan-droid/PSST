@@ -75,7 +75,7 @@ fun notifyDataProblem(context: Context) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         val channel = NotificationChannel(
             ALERT_CHANNEL,
-            "Alertes PSST",
+            context.getString(R.string.notif_channel_alerts),
             NotificationManager.IMPORTANCE_DEFAULT
         )
         context.getSystemService(NotificationManager::class.java)
@@ -93,11 +93,11 @@ fun notifyDataProblem(context: Context) {
 
     val notification = NotificationCompat.Builder(context, ALERT_CHANNEL)
         .setSmallIcon(android.R.drawable.stat_notify_error)
-        .setContentTitle("PSST n'arrive pas à lire tes données")
-        .setContentText("Tes rappels ne sonneront plus. Ouvre PSST pour voir quoi faire.")
+        .setContentTitle(context.getString(R.string.problem_title))
+        .setContentText(context.getString(R.string.notif_data_unreadable_text))
         .setStyle(
             NotificationCompat.BigTextStyle().bigText(
-                "Tes rappels ne sonneront plus. Ouvre PSST pour voir quoi faire."
+                context.getString(R.string.notif_data_unreadable_text)
             )
         )
         .setContentIntent(openApp)

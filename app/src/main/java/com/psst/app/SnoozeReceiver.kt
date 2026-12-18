@@ -97,10 +97,10 @@ class SnoozeReceiver : BroadcastReceiver() {
 
                 // Texte de confirmation du report.
                 val snoozeLabel = when (minutes) {
-                    15 -> "15 min"
-                    60 -> "1 heure"
-                    1440 -> "demain"
-                    else -> "$minutes min"
+                    15 -> context.getString(R.string.snooze_15)
+                    60 -> context.getString(R.string.snooze_60)
+                    1440 -> context.getString(R.string.snooze_tomorrow)
+                    else -> context.getString(R.string.snooze_minutes, minutes)
                 }
 
 // Préparation de l'ouverture de PSST au clic.
@@ -125,7 +125,7 @@ class SnoozeReceiver : BroadcastReceiver() {
                     "psst_reminders"
                 )
                     .setSmallIcon(android.R.drawable.ic_popup_reminder)
-                    .setContentTitle("Rappel reporté : $snoozeLabel")
+                    .setContentTitle(context.getString(R.string.snoozed_until, snoozeLabel))
                     .setContentText(reminder.title)
                     .setContentIntent(openAppPendingIntent)
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT)

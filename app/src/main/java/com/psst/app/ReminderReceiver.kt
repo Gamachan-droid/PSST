@@ -37,7 +37,7 @@ fun applyLockScreenPrivacy(
         val publicVersion = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_popup_reminder)
             .setContentTitle("PSST")
-            .setContentText("Tu as un rappel")
+            .setContentText(context.getString(R.string.notif_you_have_reminder))
             .build()
         builder
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
@@ -65,7 +65,7 @@ class ReminderReceiver : BroadcastReceiver() {
         }
 
         val title = intent.getStringExtra("reminder_title")
-            ?: "Un rappel vous attend"
+            ?: context.getString(R.string.notif_reminder_waiting)
 
         val reminderId = intent.getStringExtra("reminder_id")
 
@@ -95,7 +95,7 @@ class ReminderReceiver : BroadcastReceiver() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
-                "Rappels PSST",
+                context.getString(R.string.notif_channel_reminders),
                 NotificationManager.IMPORTANCE_HIGH
             )
 
@@ -109,7 +109,7 @@ class ReminderReceiver : BroadcastReceiver() {
         val notificationBuilder =
             NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(android.R.drawable.ic_popup_reminder)
-                .setContentTitle("Rappel PSST")
+                .setContentTitle(context.getString(R.string.notif_reminder_title))
                 .setContentText(title)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(!persistent)
@@ -128,13 +128,13 @@ class ReminderReceiver : BroadcastReceiver() {
 
             notificationBuilder.addAction(
                 createSnoozeAction(
-                    context, reminderId, 15, "15 min"
+                    context, reminderId, 15, context.getString(R.string.snooze_15)
                 )
             )
 
             notificationBuilder.addAction(
                 createSnoozeAction(
-                    context, reminderId, 60, "1 heure"
+                    context, reminderId, 60, context.getString(R.string.snooze_60)
                 )
             )
 
@@ -362,7 +362,7 @@ class ReminderReceiver : BroadcastReceiver() {
 
         return NotificationCompat.Action.Builder(
             android.R.drawable.checkbox_on_background,
-            "Terminé",
+            context.getString(R.string.notif_done),
             pendingIntent
         ).build()
     }

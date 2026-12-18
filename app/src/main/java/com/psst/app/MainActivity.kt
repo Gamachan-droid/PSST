@@ -26,12 +26,14 @@ import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.BorderStroke
@@ -185,7 +187,7 @@ data class ReminderItem(
     val completedAt: Long? = null
 )
 
-private fun formatNoteUpdatedAt(timestamp: Long): String {
+private fun formatNoteUpdatedAt(timestamp: Long, todayFormat: String, yesterdayFormat: String): String {
     val noteCalendar = Calendar.getInstance().apply {
         timeInMillis = timestamp
     }
@@ -199,12 +201,12 @@ private fun formatNoteUpdatedAt(timestamp: Long): String {
                 get(Calendar.DAY_OF_YEAR) == other.get(Calendar.DAY_OF_YEAR)
     }
 
-    val time = SimpleDateFormat("HH:mm", Locale.FRENCH).format(Date(timestamp))
+    val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(timestamp))
 
     return when {
-        noteCalendar.isSameDayAs(today) -> "Aujourd'hui · $time"
-        noteCalendar.isSameDayAs(yesterday) -> "Hier · $time"
-        else -> SimpleDateFormat("dd MMMM yyyy · HH:mm", Locale.FRENCH)
+        noteCalendar.isSameDayAs(today) -> String.format(todayFormat, time)
+        noteCalendar.isSameDayAs(yesterday) -> String.format(yesterdayFormat, time)
+        else -> SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "ddMMMMyyyy") + " · HH:mm", Locale.getDefault())
             .format(Date(timestamp))
     }
 }
@@ -881,13 +883,11 @@ class MainActivity : ComponentActivity() {
                                 showExactAlarmDialog = false
                             },
                             title = {
-                                Text("Autoriser les rappels précis")
+                                Text(stringResource(R.string.exact_alarm_title))
                             },
                             text = {
                                 Text(
-                                    "Pour recevoir tes rappels à l'heure prévue, " +
-                                            "PSST a besoin de l'autorisation des alarmes exactes. " +
-                                            "Tu peux l'activer dans les paramètres Android."
+                                    stringResource(R.string.exact_alarm_text)
                                 )
                             },
                             confirmButton = {
@@ -904,7 +904,7 @@ class MainActivity : ComponentActivity() {
                                         startActivity(intent)
                                     }
                                 ) {
-                                    Text("Ouvrir les paramètres")
+                                    Text(stringResource(R.string.open_settings))
                                 }
                             },
                             dismissButton = {
@@ -913,7 +913,7 @@ class MainActivity : ComponentActivity() {
                                         showExactAlarmDialog = false
                                     }
                                 ) {
-                                    Text("Plus tard")
+                                    Text(stringResource(R.string.later))
                                 }
                             }
                         )
@@ -932,6 +932,7 @@ fun PsstApp(
     onThemeModeChange: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     var reminders by remember {
         mutableStateOf(loadReminders(context))
     }
@@ -993,7 +994,7 @@ fun PsstApp(
                 }
             } else {
                 // L'ancienne pièce jointe reste intacte
-                attachmentMessage = "Impossible d'importer ce fichier."
+                attachmentMessage = res.getString(R.string.attachment_import_failed)
             }
         }
     }
@@ -1124,7 +1125,7 @@ fun PsstApp(
                 if (!path.isNullOrBlank()) {
                     val opened = openAttachmentFile(context, path, draftAttachmentMime)
                     if (!opened) {
-                        attachmentMessage = "Aucune application trouvée pour ouvrir ce fichier."
+                        attachmentMessage = res.getString(R.string.attachment_no_app)
                     }
                 }
             },
@@ -1171,7 +1172,7 @@ fun PsstApp(
             )
 
             Screen.Personal -> SpaceScreen(
-                title = "Personnel",
+                title = stringResource(R.string.space_personal),
                 background = Sage,
                 notes = notes
                     .filter { it.space == Screen.Personal }
@@ -1184,7 +1185,7 @@ fun PsstApp(
             )
 
             Screen.Professional -> SpaceScreen(
-                title = "Professionnel",
+                title = stringResource(R.string.space_professional),
                 background = WarmGrey,
                 notes = notes
                     .filter { it.space == Screen.Professional }
@@ -1296,7 +1297,7 @@ fun HomeScreen(
 
                 if (trimmedQuery.isEmpty()) {
                     Spacer(modifier = Modifier.height(28.dp))
-                    SectionTitle(title = "Mes espaces")
+                    SectionTitle(title = stringResource(R.string.my_spaces))
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Row(
@@ -1304,7 +1305,7 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         SpaceCard(
-                            title = "Personnel",
+                            title = stringResource(R.string.space_personal),
                             background = Sage,
                             icon = Icons.Outlined.Person,
                             onClick = onOpenPersonal,
@@ -1312,7 +1313,7 @@ fun HomeScreen(
                         )
 
                         SpaceCard(
-                            title = "Professionnel",
+                            title = stringResource(R.string.space_professional),
                             background = WarmGrey,
                             icon = Icons.Outlined.WorkOutline,
                             onClick = onOpenProfessional,
@@ -1321,12 +1322,12 @@ fun HomeScreen(
                     }
 
                     Spacer(modifier = Modifier.height(30.dp))
-                    SectionTitle(title = "Mes rappels")
+                    SectionTitle(title = stringResource(R.string.my_reminders))
                     Spacer(modifier = Modifier.height(12.dp))
 
                     if (upcomingReminders.isEmpty()) {
                         Text(
-                            text = "Aucun rappel pour le moment.",
+                            text = stringResource(R.string.no_reminders_yet),
                             color = Color.Gray,
                             fontSize = 14.sp
                         )
@@ -1335,8 +1336,8 @@ fun HomeScreen(
                             ReminderCard(
                                 title = reminder.title,
                                 date = SimpleDateFormat(
-                                    "dd/MM/yyyy · HH:mm",
-                                    Locale.FRENCH
+                                    android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "ddMMyyyy") + " · HH:mm",
+                                    Locale.getDefault()
                                 ).format(Date(reminder.dueAt))
                             )
 
@@ -1348,9 +1349,9 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.height(30.dp))
 
                 val sectionLabel = if (trimmedQuery.isEmpty()) {
-                    "Mes notes"
+                    stringResource(R.string.my_notes)
                 } else {
-                    "Résultats (${filteredNotes.size})"
+                    stringResource(R.string.search_results, filteredNotes.size)
                 }
 
                 SectionTitle(title = sectionLabel)
@@ -1359,9 +1360,9 @@ fun HomeScreen(
                 if (filteredNotes.isEmpty()) {
                     Text(
                         text = if (trimmedQuery.isEmpty()) {
-                            "Aucune note pour le moment."
+                            stringResource(R.string.no_notes_yet)
                         } else {
-                            "Aucune note ne correspond à \"$trimmedQuery\"."
+                            stringResource(R.string.no_notes_match, trimmedQuery)
                         },
                         color = Color.Gray,
                         fontSize = 14.sp
@@ -1369,7 +1370,7 @@ fun HomeScreen(
                 } else {
                     filteredNotes.forEach { note ->
                         NoteCard(
-                            title = note.title.ifBlank { "Sans titre" },
+                            title = note.title.ifBlank { stringResource(R.string.untitled) },
                             preview = note.body,
                             space = note.space,
                             hasAttachment = note.hasAttachment,
@@ -1400,7 +1401,7 @@ fun HomeScreen(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Outlined.NotificationAdd,
-                            contentDescription = "Nouveau rappel",
+                            contentDescription = stringResource(R.string.new_reminder),
                             tint = Color(0xFF263D32),
                             modifier = Modifier.size(24.dp)
                         )
@@ -1471,7 +1472,7 @@ private fun SpaceScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Retour",
+                        contentDescription = stringResource(R.string.back),
                         tint = Forest,
                         modifier = Modifier.size(20.dp)
                     )
@@ -1479,7 +1480,7 @@ private fun SpaceScreen(
                     Spacer(modifier = Modifier.width(6.dp))
 
                     Text(
-                        text = "Retour",
+                        text = stringResource(R.string.back),
                         color = Forest,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
@@ -1509,7 +1510,7 @@ private fun SpaceScreen(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         Text(
-                            text = "Notes de l'espace ${title.lowercase()}",
+                            text = stringResource(R.string.space_notes_subtitle, title.lowercase()),
                             color = Ink,
                             fontSize = 13.sp
                         )
@@ -1529,7 +1530,7 @@ private fun SpaceScreen(
                     shape = RoundedCornerShape(15.dp)
                 ) {
                     Text(
-                        text = "+ Nouvelle note",
+                        text = stringResource(R.string.new_note_button),
                         color = OnAccent,
                         fontSize = 15.sp
                     )
@@ -1539,14 +1540,14 @@ private fun SpaceScreen(
 
                 if (notes.isEmpty()) {
                     Text(
-                        text = "Aucune note pour le moment.",
+                        text = stringResource(R.string.no_notes_yet),
                         color = Color.Gray,
                         fontSize = 14.sp
                     )
                 } else {
                     notes.forEach { note ->
                         NoteCard(
-                            title = note.title.ifBlank { "Sans titre" },
+                            title = note.title.ifBlank { stringResource(R.string.untitled) },
                             preview = note.body,
                             space = note.space,
                             hasAttachment = note.hasAttachment,
@@ -1628,25 +1629,25 @@ private fun RemindersScreen(
         val todayCalendar = Calendar.getInstance()
 
         val dateText = SimpleDateFormat(
-            "d MMMM yyyy",
-            Locale.FRENCH
+            android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "dMMMMyyyy"),
+            Locale.getDefault()
         ).format(Date(dateMillis))
 
         if (
             selectedCalendar.get(Calendar.YEAR) == todayCalendar.get(Calendar.YEAR) &&
             selectedCalendar.get(Calendar.DAY_OF_YEAR) == todayCalendar.get(Calendar.DAY_OF_YEAR)
         ) {
-            "Aujourd'hui — $dateText"
+            stringResource(R.string.date_today_dash, dateText)
         } else {
             dateText
         }
-    } ?: "Choisir une date"
+    } ?: stringResource(R.string.choose_date)
 
     val selectedTimeLabel =
         if (selectedHour != null && selectedMinute != null) {
             String.format("%02d:%02d", selectedHour, selectedMinute)
         } else {
-            "Choisir une heure"
+            stringResource(R.string.choose_time)
         }
 
     Scaffold(
@@ -1672,7 +1673,7 @@ private fun RemindersScreen(
             ) {
                 if (selectedIds.isEmpty()) {
                     Text(
-                        text = "Mes rappels",
+                        text = stringResource(R.string.my_reminders),
                         color = Forest,
                         fontSize = 25.sp,
                         fontWeight = FontWeight.Bold
@@ -1686,7 +1687,7 @@ private fun RemindersScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Annuler",
+                            text = stringResource(R.string.cancel),
                             color = Forest,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -1695,16 +1696,16 @@ private fun RemindersScreen(
 
                         Text(
                             text = if (selectedIds.size == 1) {
-                                "1 sélectionné"
+                                stringResource(R.string.selected_one)
                             } else {
-                                "${selectedIds.size} sélectionnés"
+                                stringResource(R.string.selected_many, selectedIds.size)
                             },
                             color = Ink,
                             fontSize = 16.sp
                         )
 
                         Text(
-                            text = "Supprimer",
+                            text = stringResource(R.string.delete),
                             color = Color(0xFFB87570),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -1723,7 +1724,7 @@ private fun RemindersScreen(
                     FilterChip(
                         selected = !showCompletedReminders,
                         onClick = { showCompletedReminders = false; selectedIds = emptySet() },
-                        label = { Text("À venir") },
+                        label = { Text(stringResource(R.string.upcoming)) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = Accent,
                             selectedLabelColor = OnAccent,
@@ -1734,7 +1735,7 @@ private fun RemindersScreen(
                     FilterChip(
                         selected = showCompletedReminders,
                         onClick = { showCompletedReminders = true; selectedIds = emptySet() },
-                        label = { Text("Terminés") },
+                        label = { Text(stringResource(R.string.completed)) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = Accent,
                             selectedLabelColor = OnAccent,
@@ -1750,9 +1751,9 @@ private fun RemindersScreen(
                 if (displayedReminders.isEmpty()) {
                     Text(
                         text = if (showCompletedReminders) {
-                            "Aucun rappel terminé."
+                            stringResource(R.string.no_completed_reminders)
                         } else {
-                            "Aucun rappel à venir."
+                            stringResource(R.string.no_upcoming_reminders)
                         },
                         color = Color.Gray,
                         fontSize = 14.sp
@@ -1770,8 +1771,8 @@ private fun RemindersScreen(
                                 ReminderCard(
                                     title = reminder.title,
                                     date = SimpleDateFormat(
-                                        "dd/MM/yyyy · HH:mm",
-                                        Locale.FRENCH
+                                        android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "ddMMyyyy") + " · HH:mm",
+                                        Locale.getDefault()
                                     ).format(Date(reminder.dueAt)),
                                     modifier = Modifier.combinedClickable(
                                         onClick = {
@@ -1835,7 +1836,7 @@ private fun RemindersScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.DeleteOutline,
-                                        contentDescription = "Supprimer le rappel",
+                                        contentDescription = stringResource(R.string.delete_reminder),
                                         tint = Color(0xFFB87570)
                                     )
                                 }
@@ -1896,9 +1897,9 @@ private fun RemindersScreen(
             title = {
                 Text(
                     text = if (editingReminder == null) {
-                        "Nouveau rappel"
+                        stringResource(R.string.new_reminder)
                     } else {
-                        "Modifier le rappel"
+                        stringResource(R.string.edit_reminder)
                     },
                     color = Forest,
                     fontWeight = FontWeight.Bold
@@ -1912,7 +1913,7 @@ private fun RemindersScreen(
                         value = reminderTitle,
                         onValueChange = { reminderTitle = it },
                         label = {
-                            Text("Que faut-il faire ?", color = Forest)
+                            Text(stringResource(R.string.reminder_what), color = Forest)
                         },
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
@@ -1941,7 +1942,7 @@ private fun RemindersScreen(
                             )
                         ) {
                             Text(
-                                "Date : $selectedDateLabel",
+                                stringResource(R.string.reminder_date, selectedDateLabel),
                                 color = Forest
                             )
                         }
@@ -1956,7 +1957,7 @@ private fun RemindersScreen(
                             )
                         ) {
                             Text(
-                                "Heure : $selectedTimeLabel",
+                                stringResource(R.string.reminder_time, selectedTimeLabel),
                                 color = Forest
                             )
                         }
@@ -1975,7 +1976,7 @@ private fun RemindersScreen(
                         }
 
                         Text(
-                            text = "Note associée : ${selectedNote?.title ?: "Aucune"}",
+                            text = stringResource(R.string.linked_note, selectedNote?.title ?: stringResource(R.string.linked_note_none)),
                             color = Forest,
                             modifier = Modifier.clickable {
                                 if (selectedNote != null) {
@@ -1989,7 +1990,7 @@ private fun RemindersScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = "Répétition",
+                        text = stringResource(R.string.repeat),
                         color = Forest,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -2005,7 +2006,7 @@ private fun RemindersScreen(
                                 selectedRepeat = ReminderRepeat.NEVER
                                 selectedRepeatDays = emptySet()
                             },
-                            label = { Text("Jamais") },
+                            label = { Text(stringResource(R.string.repeat_never)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 labelColor = Forest,
                                 selectedLabelColor = Cream,
@@ -2019,7 +2020,7 @@ private fun RemindersScreen(
                                 selectedRepeat = ReminderRepeat.DAILY
                                 selectedRepeatDays = emptySet()
                             },
-                            label = { Text("Chaque jour") },
+                            label = { Text(stringResource(R.string.repeat_daily)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 labelColor = Forest,
                                 selectedLabelColor = Cream,
@@ -2036,7 +2037,7 @@ private fun RemindersScreen(
                             onClick = {
                                 selectedRepeat = ReminderRepeat.CUSTOM_DAYS
                             },
-                            label = { Text("Jours choisis") },
+                            label = { Text(stringResource(R.string.repeat_days)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 labelColor = Forest,
                                 selectedLabelColor = Cream,
@@ -2050,7 +2051,7 @@ private fun RemindersScreen(
                                 selectedRepeat = ReminderRepeat.MONTHLY
                                 selectedRepeatDays = emptySet()
                             },
-                            label = { Text("Chaque mois") },
+                            label = { Text(stringResource(R.string.repeat_monthly)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 labelColor = Forest,
                                 selectedLabelColor = Cream,
@@ -2063,19 +2064,19 @@ private fun RemindersScreen(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Text(
-                            text = "Quels jours ?",
+                            text = stringResource(R.string.which_days),
                             color = Forest,
                             fontWeight = FontWeight.Medium
                         )
 
                         val weekdays = listOf(
-                            Calendar.MONDAY to "Lun",
-                            Calendar.TUESDAY to "Mar",
-                            Calendar.WEDNESDAY to "Mer",
-                            Calendar.THURSDAY to "Jeu",
-                            Calendar.FRIDAY to "Ven",
-                            Calendar.SATURDAY to "Sam",
-                            Calendar.SUNDAY to "Dim"
+                            Calendar.MONDAY to stringResource(R.string.day_mon),
+                            Calendar.TUESDAY to stringResource(R.string.day_tue),
+                            Calendar.WEDNESDAY to stringResource(R.string.day_wed),
+                            Calendar.THURSDAY to stringResource(R.string.day_thu),
+                            Calendar.FRIDAY to stringResource(R.string.day_fri),
+                            Calendar.SATURDAY to stringResource(R.string.day_sat),
+                            Calendar.SUNDAY to stringResource(R.string.day_sun)
                         )
 
                         weekdays.chunked(4).forEach { group ->
@@ -2161,7 +2162,7 @@ private fun RemindersScreen(
                         showAddReminder = false
                     }
                 ) {
-                    Text("Enregistrer", color = Forest)
+                    Text(stringResource(R.string.save), color = Forest)
                 }
             },
             dismissButton = {
@@ -2170,7 +2171,7 @@ private fun RemindersScreen(
                         showAddReminder = false
                     }
                 ) {
-                    Text("Annuler", color = Forest)
+                    Text(stringResource(R.string.cancel), color = Forest)
                 }
             }
         )
@@ -2183,12 +2184,12 @@ private fun RemindersScreen(
             },
             title = {
                 Text(
-                    if (count == 1) "Supprimer 1 rappel ?"
-                    else "Supprimer $count rappels ?"
+                    if (count == 1) stringResource(R.string.delete_one_reminder_q)
+                    else stringResource(R.string.delete_many_reminders_q, count)
                 )
             },
             text = {
-                Text("Cette action est définitive.")
+                Text(stringResource(R.string.action_permanent))
             },
             confirmButton = {
                 TextButton(
@@ -2208,7 +2209,7 @@ private fun RemindersScreen(
                         showBulkDeleteDialog = false
                     }
                 ) {
-                    Text("Supprimer", color = Color(0xFFB87570))
+                    Text(stringResource(R.string.delete), color = Color(0xFFB87570))
                 }
             },
             dismissButton = {
@@ -2217,7 +2218,7 @@ private fun RemindersScreen(
                         showBulkDeleteDialog = false
                     }
                 ) {
-                    Text("Annuler", color = Forest)
+                    Text(stringResource(R.string.cancel), color = Forest)
                 }
             }
         )
@@ -2229,10 +2230,10 @@ private fun RemindersScreen(
                 reminderToDelete = null
             },
             title = {
-                Text("Supprimer ce rappel ?")
+                Text(stringResource(R.string.delete_this_reminder_q))
             },
             text = {
-                Text("Cette action est définitive.")
+                Text(stringResource(R.string.action_permanent))
             },
             confirmButton = {
                 TextButton(
@@ -2251,7 +2252,7 @@ private fun RemindersScreen(
                         reminderToDelete = null
                     }
                 ) {
-                    Text("Supprimer", color = Color(0xFFB87570))
+                    Text(stringResource(R.string.delete), color = Color(0xFFB87570))
                 }
             },
             dismissButton = {
@@ -2260,7 +2261,7 @@ private fun RemindersScreen(
                         reminderToDelete = null
                     }
                 ) {
-                    Text("Annuler", color = Forest)
+                    Text(stringResource(R.string.cancel), color = Forest)
                 }
             }
         )
@@ -2273,7 +2274,7 @@ private fun RemindersScreen(
             containerColor = Cream,
             title = {
                 Text(
-                    text = "Associer une note",
+                    text = stringResource(R.string.link_note),
                     color = Forest,
                     fontWeight = FontWeight.Bold
                 )
@@ -2291,7 +2292,7 @@ private fun RemindersScreen(
                         }
                     ) {
                         Text(
-                            text = "Aucun lien",
+                            text = stringResource(R.string.no_link),
                             color = Forest
                         )
                     }
@@ -2304,7 +2305,7 @@ private fun RemindersScreen(
                             }
                         ) {
                             Text(
-                                text = note.title.ifBlank { "Note sans titre" },
+                                text = note.title.ifBlank { stringResource(R.string.untitled_note) },
                                 color = Forest
                             )
                         }
@@ -2312,7 +2313,7 @@ private fun RemindersScreen(
 
                     if (notes.isEmpty()) {
                         Text(
-                            text = "Tu n'as pas encore de note.",
+                            text = stringResource(R.string.no_notes_yet_you),
                             color = Ink
                         )
                     }
@@ -2324,7 +2325,7 @@ private fun RemindersScreen(
                         showNotePicker = false
                     }
                 ) {
-                    Text("Fermer", color = Forest)
+                    Text(stringResource(R.string.close), color = Forest)
                 }
             }
         )
@@ -2379,7 +2380,7 @@ private fun PsstDatePickerDialog(
                 }
             ) {
                 Text(
-                    "Valider",
+                    stringResource(R.string.ok),
                     color = Forest,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -2388,7 +2389,7 @@ private fun PsstDatePickerDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text(
-                    "Annuler",
+                    stringResource(R.string.cancel),
                     color = Forest
                 )
             }
@@ -2456,7 +2457,7 @@ private fun PsstTimePickerDialog(
         containerColor = Cream,
         title = {
             Text(
-                text = "Choisir une heure",
+                text = stringResource(R.string.choose_time),
                 color = Forest,
                 fontWeight = FontWeight.Bold
             )
@@ -2487,12 +2488,12 @@ private fun PsstTimePickerDialog(
                     onDismiss()
                 }
             ) {
-                Text("Valider", color = Forest)
+                Text(stringResource(R.string.ok), color = Forest)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Annuler", color = Forest)
+                Text(stringResource(R.string.cancel), color = Forest)
             }
         }
     )
@@ -2530,14 +2531,14 @@ private fun NoteEditorScreen(
             containerColor = Cream,
             title = {
                 Text(
-                    text = "Supprimer cette note ?",
+                    text = stringResource(R.string.delete_this_note_q),
                     color = Ink,
                     fontWeight = FontWeight.SemiBold
                 )
             },
             text = {
                 Text(
-                    text = "Cette action est définitive.",
+                    text = stringResource(R.string.action_permanent),
                     color = Ink
                 )
             },
@@ -2549,7 +2550,7 @@ private fun NoteEditorScreen(
                     }
                 ) {
                     Text(
-                        text = "Supprimer",
+                        text = stringResource(R.string.delete),
                         color = Color(0xFF9E2A2B),
                         fontWeight = FontWeight.SemiBold
                     )
@@ -2558,7 +2559,7 @@ private fun NoteEditorScreen(
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
                     Text(
-                        text = "Annuler",
+                        text = stringResource(R.string.cancel),
                         color = Forest
                     )
                 }
@@ -2585,7 +2586,7 @@ private fun NoteEditorScreen(
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Text(
-                        text = "Terminer",
+                        text = stringResource(R.string.done_editing),
                         color = OnAccent,
                         fontSize = 16.sp
                     )
@@ -2612,7 +2613,7 @@ private fun NoteEditorScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Retour",
+                        contentDescription = stringResource(R.string.back),
                         tint = Forest,
                         modifier = Modifier.size(20.dp)
                     )
@@ -2620,7 +2621,7 @@ private fun NoteEditorScreen(
                     Spacer(modifier = Modifier.width(6.dp))
 
                     Text(
-                        text = "Retour",
+                        text = stringResource(R.string.back),
                         color = Forest,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
@@ -2633,7 +2634,7 @@ private fun NoteEditorScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.AttachFile,
-                        contentDescription = "Ajouter une pièce jointe",
+                        contentDescription = stringResource(R.string.attachment_add),
                         tint = Forest,
                         modifier = Modifier
                             .size(24.dp)
@@ -2642,7 +2643,7 @@ private fun NoteEditorScreen(
 
                     if (canDelete) {
                         Text(
-                            text = "Supprimer",
+                            text = stringResource(R.string.delete),
                             color = Color(0xFF9E2A2B),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -2659,7 +2660,7 @@ private fun NoteEditorScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 SpaceChip(
-                    label = "Personnel",
+                    label = stringResource(R.string.space_personal),
                     selected = space == Screen.Personal,
                     selectedColor = Sage,
                     onClick = { onSpaceChange(Screen.Personal) },
@@ -2667,7 +2668,7 @@ private fun NoteEditorScreen(
                 )
 
                 SpaceChip(
-                    label = "Professionnel",
+                    label = stringResource(R.string.space_professional),
                     selected = space == Screen.Professional,
                     selectedColor = WarmGrey,
                     onClick = { onSpaceChange(Screen.Professional) },
@@ -2705,7 +2706,7 @@ private fun NoteEditorScreen(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = attachmentName ?: "Pièce jointe",
+                                text = attachmentName ?: stringResource(R.string.attachment),
                                 color = Forest,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
@@ -2717,7 +2718,7 @@ private fun NoteEditorScreen(
                         Spacer(modifier = Modifier.width(10.dp))
 
                         Text(
-                            text = "Retirer",
+                            text = stringResource(R.string.attachment_remove),
                             color = Color(0xFF9E2A2B),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -2748,7 +2749,7 @@ private fun NoteEditorScreen(
                     value = title,
                     onValueChange = onTitleChange,
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Titre de la note") },
+                    placeholder = { Text(stringResource(R.string.note_title_placeholder)) },
                     textStyle = MaterialTheme.typography.titleLarge.copy(
                         color = Ink,
                         fontWeight = FontWeight.SemiBold
@@ -2771,7 +2772,7 @@ private fun NoteEditorScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 260.dp),
-                    placeholder = { Text("Écris ce que tu souhaites garder ici...") },
+                    placeholder = { Text(stringResource(R.string.note_body_placeholder)) },
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
                         color = Ink
                     ),
@@ -2837,7 +2838,7 @@ fun SearchBar(
         ) {
             Icon(
                 imageVector = Icons.Outlined.Search,
-                contentDescription = "Rechercher",
+                contentDescription = stringResource(R.string.search),
                 tint = Color(0xFF263D32),
                 modifier = Modifier.size(24.dp)
             )
@@ -2850,7 +2851,7 @@ fun SearchBar(
             ) {
                 if (query.isEmpty()) {
                     Text(
-                        text = "Rechercher dans mon carnet",
+                        text = stringResource(R.string.search_placeholder),
                         color = Color.Gray,
                         fontSize = 14.sp
                     )
@@ -2873,7 +2874,7 @@ fun SearchBar(
                 Spacer(modifier = Modifier.width(8.dp))
                 Icon(
                     imageVector = Icons.Outlined.Close,
-                    contentDescription = "Effacer la recherche",
+                    contentDescription = stringResource(R.string.search_clear),
                     tint = Color(0xFF263D32),
                     modifier = Modifier
                         .size(20.dp)
@@ -3035,7 +3036,7 @@ fun NoteCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Icon(
                         imageVector = Icons.Outlined.AttachFile,
-                        contentDescription = "Pièce jointe",
+                        contentDescription = stringResource(R.string.attachment),
                         tint = Forest,
                         modifier = Modifier.size(18.dp)
                     )
@@ -3053,7 +3054,7 @@ fun NoteCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = formatNoteUpdatedAt(updatedAt),
+                text = formatNoteUpdatedAt(updatedAt, stringResource(R.string.date_today_at), stringResource(R.string.date_yesterday_at)),
                 color = Color.Gray,
                 fontSize = 11.sp
             )
@@ -3082,21 +3083,21 @@ fun BottomBar(
         ) {
             BottomItem(
                 icon = Icons.Outlined.StickyNote2,
-                label = "Notes",
+                label = stringResource(R.string.tab_notes),
                 selected = selectedTab == "Notes",
                 onClick = onNotesClick
             )
 
             BottomItem(
                 icon = Icons.Outlined.Schedule,
-                label = "Rappels",
+                label = stringResource(R.string.tab_reminders),
                 selected = selectedTab == "Rappels",
                 onClick = onRemindersClick
             )
 
             BottomItem(
                 icon = Icons.Outlined.Settings,
-                label = "Réglages",
+                label = stringResource(R.string.tab_settings),
                 selected = selectedTab == "Réglages",
                 onClick = onSettingsClick
             )
@@ -3162,7 +3163,7 @@ private fun SettingsScreen(
                 .padding(top = 28.dp, bottom = 24.dp)
         ) {
             Text(
-                text = "Réglages",
+                text = stringResource(R.string.tab_settings),
                 color = Forest,
                 fontSize = 25.sp,
                 fontWeight = FontWeight.Bold
@@ -3182,7 +3183,7 @@ private fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Text(
-                        text = "Apparence",
+                        text = stringResource(R.string.appearance),
                         color = Ink,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
@@ -3191,7 +3192,7 @@ private fun SettingsScreen(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = "Thème clair, sombre ou automatique.",
+                        text = stringResource(R.string.appearance_desc),
                         color = Color.Gray,
                         fontSize = 13.sp
                     )
@@ -3203,9 +3204,9 @@ private fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         listOf(
-                            "LIGHT" to "Clair",
-                            "DARK" to "Sombre",
-                            "AUTO" to "Auto"
+                            "LIGHT" to stringResource(R.string.theme_light),
+                            "DARK" to stringResource(R.string.theme_dark),
+                            "AUTO" to stringResource(R.string.theme_auto)
                         ).forEach { (mode, label) ->
                             FilterChip(
                                 selected = themeMode == mode,
@@ -3226,6 +3227,7 @@ private fun SettingsScreen(
 
             // ---------- Verrouillage ----------
             val lockContext = LocalContext.current
+            val lockRes = LocalResources.current
             var lockMode by remember { mutableStateOf(AppLock.mode(lockContext)) }
             var showSetPinDialog by remember { mutableStateOf(false) }
             var showDisableLockDialog by remember { mutableStateOf(false) }
@@ -3242,7 +3244,7 @@ private fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Text(
-                        text = "Verrouillage",
+                        text = stringResource(R.string.lock),
                         color = Ink,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
@@ -3251,8 +3253,7 @@ private fun SettingsScreen(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = "Demande un code ou ton empreinte à l'ouverture de PSST, " +
-                                "et après 30 secondes passées hors de l'appli.",
+                        text = stringResource(R.string.lock_desc),
                         color = Color.Gray,
                         fontSize = 13.sp
                     )
@@ -3273,13 +3274,13 @@ private fun SettingsScreen(
                                         if (activity != null) {
                                             AppLock.showSystemPrompt(
                                                 activity = activity,
-                                                title = "Désactiver le verrouillage",
-                                                subtitle = "Confirme avec ton empreinte",
+                                                title = lockRes.getString(R.string.lock_disable),
+                                                subtitle = lockRes.getString(R.string.lock_confirm_fingerprint),
                                                 phoneLockOnly = false,
                                                 onSuccess = {
                                                     AppLock.disable(lockContext)
                                                     lockMode = AppLock.MODE_NONE
-                                                    Toast.makeText(lockContext, "Verrouillage désactivé.", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(lockContext, lockRes.getString(R.string.lock_disabled_toast), Toast.LENGTH_SHORT).show()
                                                 },
                                                 onError = { msg ->
                                                     if (msg != null) Toast.makeText(lockContext, msg, Toast.LENGTH_LONG).show()
@@ -3289,7 +3290,7 @@ private fun SettingsScreen(
                                     }
                                 }
                             },
-                            label = { Text("Aucun") },
+                            label = { Text(stringResource(R.string.lock_none)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = Accent,
                                 selectedLabelColor = OnAccent,
@@ -3301,7 +3302,7 @@ private fun SettingsScreen(
                             onClick = {
                                 if (lockMode != AppLock.MODE_PIN) showSetPinDialog = true
                             },
-                            label = { Text("Code") },
+                            label = { Text(stringResource(R.string.lock_pin)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = Accent,
                                 selectedLabelColor = OnAccent,
@@ -3317,13 +3318,13 @@ private fun SettingsScreen(
                                         // On vérifie que l'empreinte marche avant de l'activer.
                                         AppLock.showSystemPrompt(
                                             activity = activity,
-                                            title = "Activer l'empreinte",
-                                            subtitle = "Pose ton doigt pour confirmer",
+                                            title = lockRes.getString(R.string.fingerprint_enable),
+                                            subtitle = lockRes.getString(R.string.fingerprint_touch_confirm),
                                             phoneLockOnly = false,
                                             onSuccess = {
                                                 AppLock.setBiometric(lockContext)
                                                 lockMode = AppLock.MODE_BIOMETRIC
-                                                Toast.makeText(lockContext, "Empreinte activée.", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(lockContext, lockRes.getString(R.string.fingerprint_enabled_toast), Toast.LENGTH_SHORT).show()
                                             },
                                             onError = { msg ->
                                                 if (msg != null) Toast.makeText(lockContext, msg, Toast.LENGTH_LONG).show()
@@ -3332,7 +3333,7 @@ private fun SettingsScreen(
                                     }
                                 }
                             },
-                            label = { Text("Empreinte") },
+                            label = { Text(stringResource(R.string.lock_fingerprint)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = Accent,
                                 selectedLabelColor = OnAccent,
@@ -3344,8 +3345,7 @@ private fun SettingsScreen(
                     if (lockMode == AppLock.MODE_BIOMETRIC) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Si ton empreinte n'est pas reconnue, tu pourras utiliser " +
-                                    "le code de déverrouillage de ton téléphone.",
+                            text = stringResource(R.string.fingerprint_fallback_desc),
                             color = Color.Gray,
                             fontSize = 12.sp
                         )
@@ -3357,7 +3357,7 @@ private fun SettingsScreen(
                             onClick = { showSetPinDialog = true },
                             contentPadding = PaddingValues(0.dp)
                         ) {
-                            Text(text = "Changer le code", color = Forest)
+                            Text(text = stringResource(R.string.pin_change), color = Forest)
                         }
                     }
                 }
@@ -3370,7 +3370,7 @@ private fun SettingsScreen(
                         AppLock.setPin(lockContext, pin)
                         lockMode = AppLock.mode(lockContext)
                         showSetPinDialog = false
-                        Toast.makeText(lockContext, "Code enregistré.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(lockContext, lockRes.getString(R.string.pin_saved_toast), Toast.LENGTH_SHORT).show()
                     }
                 )
             }
@@ -3382,7 +3382,7 @@ private fun SettingsScreen(
                         AppLock.disable(lockContext)
                         lockMode = AppLock.MODE_NONE
                         showDisableLockDialog = false
-                        Toast.makeText(lockContext, "Verrouillage désactivé.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(lockContext, lockRes.getString(R.string.lock_disabled_toast), Toast.LENGTH_SHORT).show()
                     }
                 )
             }
@@ -3416,7 +3416,7 @@ private fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Text(
-                        text = "Notifications",
+                        text = stringResource(R.string.notifications),
                         color = Ink,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
@@ -3431,7 +3431,7 @@ private fun SettingsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Rappels persistants",
+                                text = stringResource(R.string.persistent_reminders),
                                 color = Ink,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Medium
@@ -3440,7 +3440,7 @@ private fun SettingsScreen(
                             Spacer(modifier = Modifier.height(2.dp))
 
                             Text(
-                                text = "La notification reste affichée jusqu'à ce que tu choisisses Terminé ou un report.",
+                                text = stringResource(R.string.persistent_reminders_desc),
                                 color = Color.Gray,
                                 fontSize = 12.sp
                             )
@@ -3472,7 +3472,7 @@ private fun SettingsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Masquer sur l'écran verrouillé",
+                                text = stringResource(R.string.hide_on_lockscreen),
                                 color = Ink,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Medium
@@ -3481,8 +3481,7 @@ private fun SettingsScreen(
                             Spacer(modifier = Modifier.height(2.dp))
 
                             Text(
-                                text = "Quand le téléphone est verrouillé, la notification affiche " +
-                                        "seulement « Tu as un rappel », sans son titre.",
+                                text = stringResource(R.string.hide_on_lockscreen_desc),
                                 color = Color.Gray,
                                 fontSize = 12.sp
                             )
@@ -3523,7 +3522,7 @@ private fun SettingsScreen(
                         contentPadding = PaddingValues(0.dp)
                     ) {
                         Text(
-                            text = "Ouvrir les paramètres de notification",
+                            text = stringResource(R.string.open_notification_settings),
                             color = Forest
                         )
                     }
@@ -3531,6 +3530,7 @@ private fun SettingsScreen(
             }
 
             val backupContext = LocalContext.current
+            val backupRes = LocalResources.current
             val backupScope = rememberCoroutineScope()
 
             // Mot de passe de la sauvegarde (gardé seulement le temps de l'export).
@@ -3547,7 +3547,7 @@ private fun SettingsScreen(
                 if (uri != null && password != null) {
                     Toast.makeText(
                         backupContext,
-                        "Sauvegarde en cours…",
+                        backupRes.getString(R.string.backup_in_progress),
                         Toast.LENGTH_SHORT
                     ).show()
                     backupScope.launch {
@@ -3556,7 +3556,7 @@ private fun SettingsScreen(
                         }
                         Toast.makeText(
                             backupContext,
-                            if (ok) "Sauvegarde créée." else "Échec de la sauvegarde.",
+                            if (ok) backupRes.getString(R.string.backup_created) else backupRes.getString(R.string.backup_failed),
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -3585,7 +3585,7 @@ private fun SettingsScreen(
                     containerColor = Cream,
                     title = {
                         Text(
-                            text = "Protéger la sauvegarde",
+                            text = stringResource(R.string.backup_protect),
                             color = Ink,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -3593,28 +3593,25 @@ private fun SettingsScreen(
                     text = {
                         Column {
                             Text(
-                                text = "Choisis un mot de passe. Il sera demandé pour restaurer " +
-                                        "cette sauvegarde, sur ce téléphone ou un autre.\n\n" +
-                                        "Si tu l'oublies, la sauvegarde sera illisible : " +
-                                        "personne ne pourra la récupérer.",
+                                text = stringResource(R.string.backup_protect_desc),
                                 color = Ink
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                             BackupPasswordField(
                                 value = exportPassword,
                                 onValueChange = { exportPassword = it },
-                                label = "Mot de passe (8 caractères min.)"
+                                label = stringResource(R.string.password_min)
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             BackupPasswordField(
                                 value = exportPasswordConfirm,
                                 onValueChange = { exportPasswordConfirm = it },
-                                label = "Confirmer le mot de passe"
+                                label = stringResource(R.string.password_confirm)
                             )
                             if (exportPasswordConfirm.isNotEmpty() && different) {
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "Les deux mots de passe sont différents.",
+                                    text = stringResource(R.string.passwords_differ),
                                     color = Color(0xFF9E2A2B),
                                     fontSize = 13.sp
                                 )
@@ -3629,13 +3626,13 @@ private fun SettingsScreen(
                                 exportPassword = ""
                                 exportPasswordConfirm = ""
                                 showExportPasswordDialog = false
-                                val day = SimpleDateFormat("yyyy-MM-dd", Locale.FRENCH)
+                                val day = SimpleDateFormat("yyyy-MM-dd", Locale.US)
                                     .format(Date())
-                                exportLauncher.launch("PSST-sauvegarde-$day.psst")
+                                exportLauncher.launch(backupRes.getString(R.string.backup_file_name, day))
                             }
                         ) {
                             Text(
-                                text = "Continuer",
+                                text = stringResource(R.string.continue_),
                                 color = if (!tooShort && !different) Forest else Color.Gray,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -3647,7 +3644,7 @@ private fun SettingsScreen(
                             exportPasswordConfirm = ""
                             showExportPasswordDialog = false
                         }) {
-                            Text("Annuler", color = Forest)
+                            Text(stringResource(R.string.cancel), color = Forest)
                         }
                     }
                 )
@@ -3659,7 +3656,7 @@ private fun SettingsScreen(
                     containerColor = Cream,
                     title = {
                         Text(
-                            text = "Restaurer une sauvegarde ?",
+                            text = stringResource(R.string.restore_backup_q),
                             color = Ink,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -3667,9 +3664,7 @@ private fun SettingsScreen(
                     text = {
                         Column {
                             Text(
-                                text = "Toutes tes notes, tous tes rappels et toutes tes pièces jointes " +
-                                        "actuels seront remplacés par ceux de la sauvegarde. " +
-                                        "Cette action est définitive.",
+                                text = stringResource(R.string.restore_backup_q_desc),
                                 color = Ink
                             )
                             if (importNeedsPassword) {
@@ -3677,7 +3672,7 @@ private fun SettingsScreen(
                                 BackupPasswordField(
                                     value = importPassword,
                                     onValueChange = { importPassword = it },
-                                    label = "Mot de passe de la sauvegarde"
+                                    label = stringResource(R.string.backup_password)
                                 )
                             }
                         }
@@ -3693,7 +3688,7 @@ private fun SettingsScreen(
                                 if (uri != null) {
                                     Toast.makeText(
                                         backupContext,
-                                        "Restauration en cours…",
+                                        backupRes.getString(R.string.restore_in_progress),
                                         Toast.LENGTH_SHORT
                                     ).show()
                                     backupScope.launch {
@@ -3703,18 +3698,18 @@ private fun SettingsScreen(
                                         if (result == RestoreResult.OK) {
                                             Toast.makeText(
                                                 backupContext,
-                                                "Sauvegarde restaurée.",
+                                                backupRes.getString(R.string.backup_restored),
                                                 Toast.LENGTH_LONG
                                             ).show()
                                             (backupContext as? android.app.Activity)?.recreate()
                                         } else {
                                             val message = when (result) {
                                                 RestoreResult.WRONG_PASSWORD ->
-                                                    "Mot de passe incorrect (ou fichier abîmé). Rien n'a été modifié."
+                                                    backupRes.getString(R.string.restore_wrong_password)
                                                 RestoreResult.NEEDS_PASSWORD ->
-                                                    "Cette sauvegarde demande un mot de passe."
+                                                    backupRes.getString(R.string.restore_needs_password)
                                                 else ->
-                                                    "Fichier de sauvegarde invalide ou illisible."
+                                                    backupRes.getString(R.string.restore_invalid)
                                             }
                                             Toast.makeText(
                                                 backupContext,
@@ -3727,7 +3722,7 @@ private fun SettingsScreen(
                             }
                         ) {
                             Text(
-                                text = "Restaurer",
+                                text = stringResource(R.string.restore),
                                 color = Color(0xFF9E2A2B),
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -3735,7 +3730,7 @@ private fun SettingsScreen(
                     },
                     dismissButton = {
                         TextButton(onClick = { pendingImport = null }) {
-                            Text("Annuler", color = Forest)
+                            Text(stringResource(R.string.cancel), color = Forest)
                         }
                     }
                 )
@@ -3754,7 +3749,7 @@ private fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Text(
-                        text = "Sauvegarde",
+                        text = stringResource(R.string.backup),
                         color = Ink,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
@@ -3763,8 +3758,7 @@ private fun SettingsScreen(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = "Un seul fichier avec tes notes, tes rappels et tes pièces jointes, " +
-                                "protégé par un mot de passe que tu choisis.",
+                        text = stringResource(R.string.backup_desc),
                         color = Color.Gray,
                         fontSize = 13.sp
                     )
@@ -3786,7 +3780,7 @@ private fun SettingsScreen(
                         shape = RoundedCornerShape(15.dp)
                     ) {
                         Text(
-                            text = "Exporter mes données",
+                            text = stringResource(R.string.export_data),
                             color = OnAccent,
                             fontSize = 15.sp
                         )
@@ -3804,7 +3798,7 @@ private fun SettingsScreen(
                         shape = RoundedCornerShape(15.dp)
                     ) {
                         Text(
-                            text = "Restaurer une sauvegarde",
+                            text = stringResource(R.string.restore_backup),
                             color = Forest,
                             fontSize = 15.sp
                         )
@@ -3835,7 +3829,7 @@ private fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Text(
-                        text = "À propos",
+                        text = stringResource(R.string.about),
                         color = Ink,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
@@ -3844,7 +3838,7 @@ private fun SettingsScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = "PSST · version $versionName",
+                        text = stringResource(R.string.about_version, versionName),
                         color = Ink,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Medium
@@ -3861,7 +3855,7 @@ private fun SettingsScreen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Text(
-                        text = "Confidentialité",
+                        text = stringResource(R.string.privacy),
                         color = Ink,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Medium
@@ -3870,9 +3864,7 @@ private fun SettingsScreen(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = "Tes notes et tes rappels restent sur ton téléphone. " +
-                                "Pas de compte, pas de publicité, pas de suivi, " +
-                                "et l'application fonctionne hors ligne.",
+                        text = stringResource(R.string.privacy_desc),
                         color = Color.Gray,
                         fontSize = 12.sp
                     )
@@ -3880,7 +3872,7 @@ private fun SettingsScreen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Text(
-                        text = "Chiffrement",
+                        text = stringResource(R.string.encryption),
                         color = Ink,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Medium
@@ -3889,10 +3881,7 @@ private fun SettingsScreen(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = "Tes notes, tes rappels et tes pièces jointes sont chiffrés " +
-                                "(AES-256) avec une clé gardée dans la puce de sécurité " +
-                                "de ton téléphone. Elle ne peut pas en sortir : " +
-                                "tes données ne sont lisibles que sur ce téléphone.",
+                        text = stringResource(R.string.encryption_desc),
                         color = Color.Gray,
                         fontSize = 12.sp
                     )
@@ -3900,9 +3889,7 @@ private fun SettingsScreen(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
-                        text = "Tes sauvegardes sont chiffrées avec le mot de passe " +
-                                "que tu choisis. Sans lui, personne ne peut les ouvrir, " +
-                                "pas même toi : garde-le précieusement.",
+                        text = stringResource(R.string.encryption_backup_desc),
                         color = Color.Gray,
                         fontSize = 12.sp
                     )
@@ -3953,6 +3940,7 @@ private fun DataProblemScreen(
     onRecheck: () -> Boolean // revérifie ; vrai si tout est redevenu lisible
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
 
     var pendingImport by remember { mutableStateOf<Uri?>(null) }
@@ -3972,24 +3960,18 @@ private fun DataProblemScreen(
     }
 
     val concerned = when {
-        problem.notes && problem.reminders -> "tes notes et tes rappels"
-        problem.notes -> "tes notes"
-        else -> "tes rappels"
+        problem.notes && problem.reminders -> stringResource(R.string.concerned_both)
+        problem.notes -> stringResource(R.string.concerned_notes)
+        else -> stringResource(R.string.concerned_reminders)
     }
 
     val explanation = when (problem.kind) {
         DataProblemKind.KEY_LOST ->
-            "La clé de chiffrement de ce téléphone a disparu. Cela arrive après " +
-                    "un effacement des données de PSST, une restauration du téléphone " +
-                    "ou une réinstallation. Sans cette clé, impossible d'ouvrir " +
-                    "$concerned sur ce téléphone."
+            stringResource(R.string.problem_key_lost, concerned)
         DataProblemKind.DAMAGED ->
-            "Le fichier qui contient $concerned est abîmé, et sa copie de secours aussi. " +
-                    "Cela peut arriver après un problème de stockage ou une coupure " +
-                    "pendant un enregistrement."
+            stringResource(R.string.problem_corrupted, concerned)
         DataProblemKind.SET_ASIDE ->
-            "Une ancienne version de PSST a trouvé le fichier de $concerned abîmé " +
-                    "et l'a mis de côté. C'est pour ça qu'il n'apparaît plus dans l'appli."
+            stringResource(R.string.problem_set_aside, concerned)
     }
 
     Column(
@@ -4003,7 +3985,7 @@ private fun DataProblemScreen(
     ) {
         Spacer(modifier = Modifier.height(24.dp))
         Text(
-            text = "PSST n'arrive pas à lire tes données",
+            text = stringResource(R.string.problem_title),
             color = Ink,
             fontSize = 24.sp,
             fontWeight = FontWeight.SemiBold
@@ -4012,15 +3994,14 @@ private fun DataProblemScreen(
         Text(text = explanation, color = Ink, fontSize = 15.sp)
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = "Rien n'a été effacé : les fichiers sont gardés tels quels sur le téléphone.",
+            text = stringResource(R.string.problem_nothing_deleted),
             color = Ink,
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = "La meilleure solution : restaurer ta dernière sauvegarde .psst " +
-                    "(avec son mot de passe).",
+            text = stringResource(R.string.problem_best_fix),
             color = Ink,
             fontSize = 15.sp
         )
@@ -4037,7 +4018,7 @@ private fun DataProblemScreen(
                 contentColor = OnAccent
             )
         ) {
-            Text(if (isWorking) "Restauration en cours…" else "Restaurer une sauvegarde")
+            Text(if (isWorking) stringResource(R.string.restore_in_progress) else stringResource(R.string.restore_backup))
         }
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -4046,7 +4027,7 @@ private fun DataProblemScreen(
             onClick = {
                 if (!onRecheck()) Toast.makeText(
                     context,
-                    "Toujours illisible pour le moment.",
+                    res.getString(R.string.problem_still_unreadable),
                     Toast.LENGTH_SHORT
                 ).show()
             },
@@ -4055,7 +4036,7 @@ private fun DataProblemScreen(
             shape = RoundedCornerShape(14.dp),
             border = BorderStroke(1.dp, Brass)
         ) {
-            Text("Réessayer", color = Forest)
+            Text(stringResource(R.string.retry), color = Forest)
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -4065,7 +4046,7 @@ private fun DataProblemScreen(
             enabled = !isWorking,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Je n'ai pas de sauvegarde : repartir de zéro", color = Color(0xFF9E2A2B))
+            Text(stringResource(R.string.problem_no_backup_reset), color = Color(0xFF9E2A2B))
         }
     }
 
@@ -4076,7 +4057,7 @@ private fun DataProblemScreen(
             containerColor = Cream,
             title = {
                 Text(
-                    text = "Restaurer cette sauvegarde ?",
+                    text = stringResource(R.string.restore_this_backup_q),
                     color = Ink,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -4084,8 +4065,7 @@ private fun DataProblemScreen(
             text = {
                 Column {
                     Text(
-                        text = "Tes notes, rappels et pièces jointes seront ceux de la sauvegarde. " +
-                                "Les fichiers illisibles sont gardés de côté, pas effacés.",
+                        text = stringResource(R.string.restore_this_backup_desc),
                         color = Ink
                     )
                     if (importNeedsPassword) {
@@ -4093,7 +4073,7 @@ private fun DataProblemScreen(
                         BackupPasswordField(
                             value = importPassword,
                             onValueChange = { importPassword = it },
-                            label = "Mot de passe de la sauvegarde"
+                            label = stringResource(R.string.backup_password)
                         )
                     }
                 }
@@ -4114,12 +4094,12 @@ private fun DataProblemScreen(
                                 }
                                 isWorking = false
                                 val message = when (result) {
-                                    RestoreResult.OK -> "Sauvegarde restaurée."
+                                    RestoreResult.OK -> res.getString(R.string.backup_restored)
                                     RestoreResult.WRONG_PASSWORD ->
-                                        "Mot de passe incorrect (ou fichier abîmé). Rien n'a été modifié."
+                                        res.getString(R.string.restore_wrong_password)
                                     RestoreResult.NEEDS_PASSWORD ->
-                                        "Cette sauvegarde demande un mot de passe."
-                                    else -> "Fichier de sauvegarde invalide ou illisible."
+                                        res.getString(R.string.restore_needs_password)
+                                    else -> res.getString(R.string.restore_invalid)
                                 }
                                 Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                                 if (result == RestoreResult.OK) onRecheck()
@@ -4127,12 +4107,12 @@ private fun DataProblemScreen(
                         }
                     }
                 ) {
-                    Text("Restaurer", color = Forest, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.restore), color = Forest, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingImport = null }) {
-                    Text("Annuler", color = Forest)
+                    Text(stringResource(R.string.cancel), color = Forest)
                 }
             }
         )
@@ -4145,16 +4125,14 @@ private fun DataProblemScreen(
             containerColor = Cream,
             title = {
                 Text(
-                    text = "Repartir de zéro ?",
+                    text = stringResource(R.string.reset_q),
                     color = Ink,
                     fontWeight = FontWeight.SemiBold
                 )
             },
             text = {
                 Text(
-                    text = "PSST va recommencer à zéro pour $concerned. Les fichiers illisibles " +
-                            "sont gardés de côté sur le téléphone, mais tu ne les reverras pas " +
-                            "dans l'appli.\n\nSi tu as une sauvegarde .psst, restaure-la plutôt.",
+                    text = stringResource(R.string.reset_desc, concerned),
                     color = Ink
                 )
             },
@@ -4167,13 +4145,13 @@ private fun DataProblemScreen(
                     } else {
                         Toast.makeText(
                             context,
-                            "Impossible de repartir de zéro. Rien n'a été effacé.",
+                            res.getString(R.string.reset_failed),
                             Toast.LENGTH_LONG
                         ).show()
                     }
                 }) {
                     Text(
-                        text = "Repartir de zéro",
+                        text = stringResource(R.string.reset),
                         color = Color(0xFF9E2A2B),
                         fontWeight = FontWeight.SemiBold
                     )
@@ -4181,7 +4159,7 @@ private fun DataProblemScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showResetDialog = false }) {
-                    Text("Annuler", color = Forest)
+                    Text(stringResource(R.string.cancel), color = Forest)
                 }
             }
         )
@@ -4193,6 +4171,7 @@ private fun DataProblemScreen(
 @Composable
 private fun PinLockScreen(onUnlocked: () -> Unit) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val pinLength = remember { AppLock.pinLength(context) }
     var entered by remember { mutableStateOf("") }
     var message by remember { mutableStateOf<String?>(null) }
@@ -4226,7 +4205,7 @@ private fun PinLockScreen(onUnlocked: () -> Unit) {
             } else {
                 entered = ""
                 waitSeconds = AppLock.remainingWaitSeconds(context)
-                message = "Code incorrect"
+                message = res.getString(R.string.pin_wrong)
             }
         }
     }
@@ -4263,7 +4242,7 @@ private fun PinLockScreen(onUnlocked: () -> Unit) {
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "Entre ton code",
+                text = stringResource(R.string.pin_enter),
                 color = Ink,
                 fontSize = 15.sp
             )
@@ -4288,7 +4267,7 @@ private fun PinLockScreen(onUnlocked: () -> Unit) {
 
             Text(
                 text = when {
-                    waitSeconds > 0 -> "Trop d'essais. Réessaie dans $waitSeconds s."
+                    waitSeconds > 0 -> stringResource(R.string.too_many_attempts, waitSeconds)
                     message != null -> message!!
                     else -> " "
                 },
@@ -4336,15 +4315,15 @@ private fun PinLockScreen(onUnlocked: () -> Unit) {
                     if (fragmentActivity != null) {
                         AppLock.showSystemPrompt(
                             activity = fragmentActivity,
-                            title = "Code oublié",
-                            subtitle = "Utilise le verrouillage de ton téléphone",
+                            title = res.getString(R.string.pin_forgot),
+                            subtitle = res.getString(R.string.pin_forgot_subtitle),
                             phoneLockOnly = true,
                             onSuccess = {
                                 AppLock.resetFailures(context)
                                 entered = ""
                                 Toast.makeText(
                                     context,
-                                    "Pense à changer ton code dans les Réglages.",
+                                    res.getString(R.string.pin_change_reminder),
                                     Toast.LENGTH_LONG
                                 ).show()
                                 onUnlocked()
@@ -4354,7 +4333,7 @@ private fun PinLockScreen(onUnlocked: () -> Unit) {
                     }
                 }
             ) {
-                Text(text = "Code oublié ?", color = Forest)
+                Text(text = stringResource(R.string.pin_forgot_q), color = Forest)
             }
         }
     }
@@ -4365,6 +4344,7 @@ private fun PinLockScreen(onUnlocked: () -> Unit) {
 @Composable
 private fun BiometricLockScreen(onUnlocked: () -> Unit) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val fragmentActivity = context as? android.app.Activity
     var message by remember { mutableStateOf<String?>(null) }
 
@@ -4372,8 +4352,8 @@ private fun BiometricLockScreen(onUnlocked: () -> Unit) {
         if (fragmentActivity == null) return
         AppLock.showSystemPrompt(
             activity = fragmentActivity,
-            title = "Ouvrir PSST",
-            subtitle = "Pose ton doigt sur le capteur",
+            title = res.getString(R.string.open_psst),
+            subtitle = res.getString(R.string.fingerprint_touch),
             phoneLockOnly = false,
             onSuccess = { onUnlocked() },
             onError = { msg -> message = msg }
@@ -4420,7 +4400,7 @@ private fun BiometricLockScreen(onUnlocked: () -> Unit) {
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "PSST est verrouillé",
+                text = stringResource(R.string.psst_locked),
                 color = Ink,
                 fontSize = 15.sp
             )
@@ -4445,7 +4425,7 @@ private fun BiometricLockScreen(onUnlocked: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = Accent),
                 shape = RoundedCornerShape(15.dp)
             ) {
-                Text(text = "Déverrouiller", color = OnAccent, fontSize = 15.sp)
+                Text(text = stringResource(R.string.unlock), color = OnAccent, fontSize = 15.sp)
             }
         }
     }
@@ -4496,24 +4476,22 @@ private fun SetPinDialog(
         onDismissRequest = onDismiss,
         containerColor = Cream,
         title = {
-            Text(text = "Choisir un code", color = Ink, fontWeight = FontWeight.SemiBold)
+            Text(text = stringResource(R.string.pin_choose), color = Ink, fontWeight = FontWeight.SemiBold)
         },
         text = {
             Column {
                 Text(
-                    text = "4 à 8 chiffres. Il sera demandé pour ouvrir PSST.\n\n" +
-                            "Si tu l'oublies, « Code oublié ? » te permettra d'ouvrir PSST " +
-                            "avec le code de déverrouillage de ton téléphone.",
+                    text = stringResource(R.string.pin_choose_desc),
                     color = Ink
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                PinField(value = pin, onValueChange = { pin = it }, label = "Code")
+                PinField(value = pin, onValueChange = { pin = it }, label = stringResource(R.string.lock_pin))
                 Spacer(modifier = Modifier.height(8.dp))
-                PinField(value = confirm, onValueChange = { confirm = it }, label = "Confirmer le code")
+                PinField(value = confirm, onValueChange = { confirm = it }, label = stringResource(R.string.pin_confirm))
                 if (confirm.isNotEmpty() && different) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Les deux codes sont différents.",
+                        text = stringResource(R.string.pins_differ),
                         color = Color(0xFF9E2A2B),
                         fontSize = 13.sp
                     )
@@ -4526,7 +4504,7 @@ private fun SetPinDialog(
                 onClick = { onPinChosen(pin) }
             ) {
                 Text(
-                    text = "Enregistrer",
+                    text = stringResource(R.string.save),
                     color = if (!tooShort && !different) Forest else Color.Gray,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -4534,7 +4512,7 @@ private fun SetPinDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Annuler", color = Forest)
+                Text(stringResource(R.string.cancel), color = Forest)
             }
         }
     )
@@ -4547,6 +4525,7 @@ private fun DisableLockDialog(
     onDisabled: () -> Unit
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -4554,13 +4533,13 @@ private fun DisableLockDialog(
         onDismissRequest = onDismiss,
         containerColor = Cream,
         title = {
-            Text(text = "Désactiver le verrouillage", color = Ink, fontWeight = FontWeight.SemiBold)
+            Text(text = stringResource(R.string.lock_disable), color = Ink, fontWeight = FontWeight.SemiBold)
         },
         text = {
             Column {
-                Text(text = "Tape ton code actuel pour confirmer.", color = Ink)
+                Text(text = stringResource(R.string.pin_type_current), color = Ink)
                 Spacer(modifier = Modifier.height(12.dp))
-                PinField(value = pin, onValueChange = { pin = it; error = null }, label = "Code actuel")
+                PinField(value = pin, onValueChange = { pin = it; error = null }, label = stringResource(R.string.pin_current))
                 if (error != null) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(text = error!!, color = Color(0xFF9E2A2B), fontSize = 13.sp)
@@ -4576,17 +4555,17 @@ private fun DisableLockDialog(
                     } else {
                         pin = ""
                         val wait = AppLock.remainingWaitSeconds(context)
-                        error = if (wait > 0) "Trop d'essais. Réessaie dans $wait s."
-                        else "Code incorrect."
+                        error = if (wait > 0) res.getString(R.string.too_many_attempts, wait)
+                        else res.getString(R.string.pin_wrong_dot)
                     }
                 }
             ) {
-                Text(text = "Désactiver", color = Forest, fontWeight = FontWeight.SemiBold)
+                Text(text = stringResource(R.string.disable), color = Forest, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Annuler", color = Forest)
+                Text(stringResource(R.string.cancel), color = Forest)
             }
         }
     )

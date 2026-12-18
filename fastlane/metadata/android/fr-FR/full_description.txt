@@ -29,4 +29,6 @@
 <li>Thème clair, sombre ou automatique</li>
 </ul>
 
+<p>Disponible en français et en anglais.</p>
+
 <p>PSST est un logiciel libre, sous licence GPL-3.0.</p>

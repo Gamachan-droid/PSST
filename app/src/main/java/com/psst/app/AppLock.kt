@@ -106,8 +106,8 @@ object AppLock {
             !canAuthenticate(activity, authenticators)
         ) {
             onError(
-                if (phoneLockOnly) "Aucun verrouillage d'écran n'est configuré sur ce téléphone."
-                else "Aucune empreinte ni verrouillage d'écran n'est configuré sur ce téléphone."
+                if (phoneLockOnly) activity.getString(R.string.no_screen_lock)
+                else activity.getString(R.string.no_fingerprint_or_lock)
             )
             return
         }
@@ -140,7 +140,7 @@ object AppLock {
             }
         )
         } catch (e: Exception) {
-            onError("Impossible d'ouvrir la fenêtre d'empreinte.")
+            onError(activity.getString(R.string.fingerprint_prompt_failed))
         }
     }
 

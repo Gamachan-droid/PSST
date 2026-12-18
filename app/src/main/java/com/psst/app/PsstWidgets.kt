@@ -53,7 +53,7 @@ class NoteWidget : AppWidgetProvider() {
     ) {
         updateShortcutWidgets(
             context, appWidgetManager, appWidgetIds,
-            ACTION_NEW_NOTE, R.drawable.ic_widget_note, "Note", 9101
+            ACTION_NEW_NOTE, R.drawable.ic_widget_note, context.getString(R.string.widget_note), 9101
         )
     }
 }
@@ -67,7 +67,7 @@ class ReminderWidget : AppWidgetProvider() {
     ) {
         updateShortcutWidgets(
             context, appWidgetManager, appWidgetIds,
-            ACTION_NEW_REMINDER, R.drawable.ic_widget_reminder, "Rappel", 9102
+            ACTION_NEW_REMINDER, R.drawable.ic_widget_reminder, context.getString(R.string.widget_reminder), 9102
         )
     }
 }

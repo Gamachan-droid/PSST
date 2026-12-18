@@ -34,7 +34,7 @@
         <receiver
             android:name=".NoteWidget"
             android:exported="false"
-            android:label="PSST · Nouvelle note">
+            android:label="@string/widget_label_note">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -45,7 +45,7 @@
         <receiver
             android:name=".ReminderWidget"
             android:exported="false"
-            android:label="PSST · Nouveau rappel">
+            android:label="@string/widget_label_reminder">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

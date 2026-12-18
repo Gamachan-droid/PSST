@@ -29,6 +29,6 @@
 <li>Light, dark or automatic theme</li>
 </ul>
 
-<p>Note: the app's interface is currently in French only.</p>
+<p>Available in English and French.</p>
 
 <p>PSST is free software, licensed under GPL-3.0.</p>

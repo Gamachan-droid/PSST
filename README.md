@@ -14,6 +14,7 @@
 - Verrouillage par code ou par empreinte
 - Sauvegarde dans un seul fichier protégé par mot de passe
 - Widgets, raccourcis, thème clair ou sombre
+- En français et en anglais, selon la langue du téléphone
 
 ## Confidentialité
 
@@ -63,7 +64,7 @@ PSST est un logiciel libre, publié sous licence [GNU GPL v3](LICENSE).
 
 **PSST** is a private notes and reminders app for Android. Everything stays on your phone, encrypted, and the app works fully offline. No account, no ads, no tracking, and no Internet permission at all.
 
-The interface is currently in French only.
+Available in English and French (the app follows your phone's language).
 
 Features: notes organized into spaces with attachments and search, one-time or repeating reminders with snooze, on-device encryption (AES-GCM, Android Keystore), PIN or fingerprint app lock, password-protected single-file backup, widgets and shortcuts.
 
