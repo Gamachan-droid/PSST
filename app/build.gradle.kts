@@ -15,9 +15,9 @@ android {
         targetSdk = 37
         // versionCode : nombre entier, à AUGMENTER à chaque APK partagé (1, 2, 3...).
         // Sinon Android refuse d'installer la mise à jour par-dessus.
-        versionCode = 1
+        versionCode = 2
         // versionName : ce que voient les testeurs (écran « À propos »).
-        versionName = "0.9.0-beta1"
+        versionName = "0.9.0-beta2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

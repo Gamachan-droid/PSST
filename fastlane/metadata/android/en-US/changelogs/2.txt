@@ -1,0 +1,2 @@
+First public release (beta).
+PSST is now available in English and French.
